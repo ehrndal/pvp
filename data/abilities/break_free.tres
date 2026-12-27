@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Break Free"
+color = Color(0.85, 0.85, 0.9, 1)
+needs_target = false
+cooldown = 60.0
+usable_while_stunned = true
+removes_stuns_and_slows = true
+on_global_cooldown = false

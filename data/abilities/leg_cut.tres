@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Leg Cut"
+color = Color(0.8, 0.55, 0.2, 1)
+grit_cost = 10
+damage = 30
+cooldown = 3.0
+slow_percent = 50
+slow_seconds = 7.0

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Throat Jab"
+color = Color(0.35, 0.6, 0.9, 1)
+cooldown = 14.0
+damage = 20
+interrupt_seconds = 4.0
+on_global_cooldown = false
