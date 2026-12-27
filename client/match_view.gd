@@ -106,15 +106,26 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoom_wanted = maxf(_zoom_wanted - 1.0, 3.0)
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_zoom_wanted = minf(_zoom_wanted + 1.0, 18.0)
-	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.is_action("jump"):
-			_jump = true
-		elif event.is_action("next_target"):
-			_next_target()
-		else:
-			for i in MatchLink.HERO.abilities.size():
-				if InputMap.has_action(_ability_action(i)) and event.is_action(_ability_action(i)):
-					link.send_ability(i)
+	if (event is InputEventKey or event is InputEventMouseButton) \
+			and event.is_pressed() and not event.is_echo():
+		# Shift+1 may be its own binding. If it isn't, it still counts as 1.
+		if not _press_action(event, true):
+			_press_action(event, false)
+
+
+func _press_action(event: InputEvent, exact: bool) -> bool:
+	if event.is_action("jump", exact):
+		_jump = true
+		return true
+	if event.is_action("next_target", exact):
+		_next_target()
+		return true
+	for i in MatchLink.HERO.abilities.size():
+		var action := KeySettings.ability_action(i)
+		if InputMap.has_action(action) and event.is_action(action, exact):
+			link.send_ability(i)
+			return true
+	return false
 
 
 ## Dragging and letting go are followed here so that they also work over buttons.
@@ -190,10 +201,6 @@ func _next_target() -> void:
 	if not enemies.is_empty():
 		var next := (enemies.find(me()["target"]) + 1) % enemies.size()
 		link.send_target(enemies[next], false)
-
-
-static func _ability_action(index: int) -> String:
-	return "ability_%d" % (index + 1)
 
 
 # --- Drawing ------------------------------------------------------------------

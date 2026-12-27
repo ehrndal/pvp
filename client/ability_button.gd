@@ -11,9 +11,8 @@ var cooldown_total := 0.0
 var usable := true
 
 
-func _init(p_ability: AbilityData, p_key: String) -> void:
+func _init(p_ability: AbilityData) -> void:
 	ability = p_ability
-	key = p_key
 	custom_minimum_size = Vector2(SIDE, SIDE)
 	focus_mode = Control.FOCUS_NONE
 	flat = true

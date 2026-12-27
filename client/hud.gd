@@ -38,7 +38,7 @@ func setup(p_view: MatchView, hero: HeroData) -> void:
 	bar.offset_bottom = -30
 	add_child(bar)
 	for i in hero.abilities.size():
-		var button := AbilityButton.new(hero.abilities[i], _key_name("ability_%d" % (i + 1)))
+		var button := AbilityButton.new(hero.abilities[i])
 		button.pressed.connect(ability_pressed.emit.bind(i))
 		bar.add_child(button)
 		_buttons.append(button)
@@ -80,6 +80,7 @@ func _update_buttons() -> void:
 	for i in _buttons.size():
 		var button := _buttons[i]
 		var ability := button.ability
+		button.key = KeySettings.slot_name(KeySettings.ability_action(i), 0)
 		button.cooldown = mine["cooldowns"][i]
 		button.cooldown_total = ability.cooldown
 		if ability.on_global_cooldown and mine["global_cooldown"] > button.cooldown:
@@ -125,7 +126,7 @@ func _draw_canvas() -> void:
 	elif _banner_left > 0.0:
 		_text(_banner, Vector2(middle, 330), 100, Color(1, 0.85, 0.45, minf(_banner_left * 2, 1)))
 	if target.is_empty() and view.snapshot["phase"] != ArenaSim.Phase.OVER:
-		_text("Press %s to target your rival" % _key_name("next_target"), Vector2(middle, screen.y - 215), 22, Color.WHITE)
+		_text("Press %s to target your rival" % KeySettings.slot_name("next_target", 0), Vector2(middle, screen.y - 215), 22, Color.WHITE)
 	var seconds := view.fight_seconds()
 	_text("%d:%02d" % [seconds / 60, seconds % 60], Vector2(middle, 48), 30, Color.WHITE)
 
@@ -196,10 +197,3 @@ func _text(text: String, at: Vector2, size: int, color: Color, align := HORIZONT
 		at.x -= width / 2
 	_canvas.draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(size / 5, 4), Color(0, 0, 0, color.a * 0.9))
 	_canvas.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
-
-
-func _key_name(action: String) -> String:
-	for event in InputMap.action_get_events(action) if InputMap.has_action(action) else []:
-		if event is InputEventKey:
-			return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(event.physical_keycode))
-	return ""

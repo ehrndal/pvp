@@ -19,8 +19,8 @@ To close the game, choose Quit in its menu, or press F8 in Godot.
 | Key | Does |
 | --- | --- |
 | W / S | Run forward, back up |
-| A / D | Turn, or sidestep while the right mouse button is held |
-| Q / E | Sidestep |
+| A / D | Sidestep |
+| Left / Right arrow | Turn |
 | Space | Jump |
 | Right mouse + drag | Steer |
 | Left mouse + drag | Look around |
@@ -31,7 +31,9 @@ To close the game, choose Quit in its menu, or press F8 in Godot.
 | 1 to 7 | Abilities |
 | Esc | Pause |
 
-Change keys in Godot under **Project > Project Settings > Input Map**.
+Choose **Key bindings** in the main menu or the pause menu to change keys. Your choices
+are saved on your computer. The defaults are in Godot under **Project > Project Settings >
+Input Map**.
 
 ## Abilities
 

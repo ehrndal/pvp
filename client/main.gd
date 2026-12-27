@@ -2,18 +2,6 @@ extends Node
 ## Opens the menu over the arena and starts matches.
 
 const LEVEL_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
-const CONTROLS := """[b]Moving[/b]
-W / S   run forward, back up
-A / D   turn (sidestep while holding right mouse)
-Q / E   sidestep
-Space   jump
-Right mouse + drag   steer      Left mouse + drag   look around
-Both mouse buttons   run        Wheel   zoom
-
-[b]Fighting[/b]
-Tab or left click   target      Right click   attack
-1 to 7   abilities (hover over a button to read about it)"""
-
 var current_match: MatchView
 var level := BotBrain.Level.NORMAL
 
@@ -24,6 +12,9 @@ var _box := VBoxContainer.new()
 
 
 func _ready() -> void:
+	# Menus must keep working while the match is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	KeySettings.load_saved()
 	add_child(ArenaView.new())
 	_menu_camera.fov = 55
 	add_child(_menu_camera)
@@ -89,11 +80,12 @@ func show_start_menu() -> void:
 	var help := RichTextLabel.new()
 	help.bbcode_enabled = true
 	help.fit_content = true
-	help.text = CONTROLS
+	help.text = _controls_text()
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.add_theme_font_size_override("normal_font_size", 18)
 	help.add_theme_font_size_override("bold_font_size", 20)
 	_box.add_child(help)
+	_button("Key bindings", show_key_menu.bind(show_start_menu))
 	_button("Quit", get_tree().quit)
 
 
@@ -101,8 +93,17 @@ func show_pause_menu() -> void:
 	get_tree().paused = true
 	_fill("PAUSED", "")
 	_button("Keep fighting", close_menu)
+	_button("Key bindings", show_key_menu.bind(show_pause_menu))
 	_button("Restart", start_match.bind(level))
 	_button("Main menu", show_start_menu)
+
+
+func show_key_menu(back: Callable) -> void:
+	_fill("KEY BINDINGS", "")
+	var keys := KeyMenu.new()
+	_box.add_child(keys)
+	_button("Reset to defaults", keys.reset)
+	_button("Back", back)
 
 
 func close_menu() -> void:
@@ -117,6 +118,26 @@ func _on_match_ended(text: String) -> void:
 	_fill(text, "%s rival, %d seconds" % [LEVEL_NAMES[level], current_match.fight_seconds()])
 	_button("Fight again", start_match.bind(level))
 	_button("Main menu", show_start_menu)
+
+
+func _controls_text() -> String:
+	var k := func(action: String) -> String:
+		var key := KeySettings.slot_name(action, 0)
+		return key if key != "" else "(no key)"
+	return """[b]Moving[/b]
+%s / %s   run forward, back up
+%s / %s   sidestep      %s / %s   turn
+%s   jump
+Right mouse + drag   steer      Left mouse + drag   look around
+Both mouse buttons   run        Wheel   zoom
+
+[b]Fighting[/b]
+%s or left click   target      Right click   attack
+%s to %s   abilities (hover over a button to read about it)""" % [
+			k.call("move_forward"), k.call("move_back"), k.call("strafe_left"), k.call("strafe_right"),
+			k.call("turn_left"), k.call("turn_right"), k.call("jump"), k.call("next_target"),
+			k.call(KeySettings.ability_action(0)),
+			k.call(KeySettings.ability_action(MatchLink.HERO.abilities.size() - 1))]
 
 
 func _fill(title: String, subtitle: String) -> void:
